@@ -6,6 +6,12 @@
 <title>Planner 2027 — Willian</title>
 <meta name="theme-color" content="#0b0d11">
 <meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Planner 2027">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23151922'/%3E%3Cpath d='M9 17l5 5 9-11' stroke='%2343e0c0' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -282,6 +288,57 @@ dialog::backdrop{background:rgba(4,6,10,.7);backdrop-filter:blur(3px)}
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:var(--card3);border:1px solid var(--line);padding:11px 16px;border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px);font-size:14px}
 #toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 
+/* topbar + sino */
+.topbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:-14px 0 18px;min-height:40px}
+.tb-brand{display:none;align-items:center;gap:10px;margin-right:auto;font-family:var(--serif);font-weight:600;font-size:18px}
+.tb-brand .logo{width:32px;height:32px;border-radius:10px}
+.bell{position:relative;border:1px solid var(--line);background:var(--card2);color:var(--text);width:42px;height:42px;border-radius:12px}
+.bell:hover{background:var(--card3)}
+.bell .dot{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:11.5px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+.bell .dot[hidden]{display:none}
+/* central */
+#scrim{position:fixed;inset:0;background:rgba(4,6,10,.58);backdrop-filter:blur(2px);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.show{opacity:1;pointer-events:auto}
+#center{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);border-left:1px solid var(--line);z-index:61;display:flex;flex-direction:column;transform:translateX(104%);visibility:hidden;transition:transform .26s ease,visibility 0s .26s;box-shadow:-30px 0 80px rgba(0,0,0,.45)}
+#center.open{transform:none;visibility:visible;transition:transform .26s ease,visibility 0s}
+#center>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px 8px}
+#center h2{font-family:var(--serif);font-size:24px;font-weight:600}
+#ctabs{padding:6px 18px 10px;display:flex;gap:8px}
+#ctabs[hidden],#cfoot[hidden]{display:none}
+#clist{flex:1;overflow:auto;padding:4px 10px 12px;overscroll-behavior:contain}
+.cday{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:14px 10px 6px}
+.nitem{display:flex;align-items:flex-start;gap:4px;border-radius:14px;padding:2px}
+.nitem:hover{background:rgba(255,255,255,.035)}
+.nmain{flex:1;min-width:0;display:flex;gap:12px;align-items:flex-start;text-align:left;background:none;border:0;padding:10px;border-radius:12px;color:inherit}
+.ndot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:7px;background:transparent;border:1.5px solid var(--faint)}
+.nitem.unread .ndot{background:var(--accent);border-color:var(--accent)}
+.ntxt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.nmeta{font-size:12px;color:var(--muted);font-weight:600}
+.nbody{font-size:14.5px;line-height:1.4;overflow-wrap:anywhere}
+.nitem:not(.unread) .nbody{color:var(--muted)}
+#cfoot{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+#cfoot .btn{flex:1}
+/* página Notificações */
+.backlink{display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.backlink:hover{color:var(--text)}
+.kv{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-of-type{border-bottom:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.notice{padding:14px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:14px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.notice p{margin:0;color:var(--muted)}
+.notice p b{color:var(--text)}
+.steps{margin:0;padding-left:20px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.flash{animation:flashring 1.8s ease}
+@keyframes flashring{0%,60%{box-shadow:0 0 0 2px var(--accent),0 0 0 8px color-mix(in srgb,var(--accent) 22%,transparent)}100%{box-shadow:none}}
+.btn[disabled]{opacity:.5;cursor:default}
+#toast{z-index:70}
+@media (max-width:899px){
+ .tb-brand{display:flex}
+ .topbar{margin:-6px 0 14px}
+ #center{width:100vw;border-left:0}
+}
+
 /* responsive */
 @media (max-width:1100px){.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}}
 @media (max-width:899px){
@@ -322,12 +379,22 @@ dialog::backdrop{background:rgba(4,6,10,.7);backdrop-filter:blur(3px)}
       <div><b>Planner 2027</b><span id="brandName">Willian</span></div>
     </div>
     <nav class="nav" id="navSide"></nav>
-    <p class="side-foot">Seus dados ficam salvos só neste navegador.</p>
+    <p class="side-foot">Dados salvos neste navegador. Entre na conta (aba Notificações) para sincronizar.</p>
   </aside>
-  <main id="main"><div class="view" id="view"></div></main>
+  <main id="main">
+    <header class="topbar"><div class="tb-brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>Planner 2027</div>
+      <button type="button" class="icon-btn bell" id="bellBtn" data-act="bell" aria-haspopup="dialog" aria-controls="center" aria-label="Notificações"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="dot" id="bellDot" hidden>0</span></button></header>
+    <div class="view" id="view"></div></main>
 </div>
 <nav class="bottom" id="navBottom" aria-label="Navegação principal (celular)"></nav>
 <dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<div id="scrim"></div>
+<aside id="center" role="dialog" aria-modal="true" aria-labelledby="centerTitle" inert>
+  <header><h2 id="centerTitle">Notificações</h2><button type="button" class="icon-btn" id="cclose" data-act="cclose" aria-label="Fechar notificações"><svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <div id="ctabs" class="chips" role="group" aria-label="Filtrar notificações"><button type="button" class="chip" data-act="nfilter" data-arg="all" aria-pressed="true">Todas</button><button type="button" class="chip" data-act="nfilter" data-arg="unread" aria-pressed="false">Não lidas</button></div>
+  <div id="clist" aria-live="polite"></div>
+  <div id="cfoot"><button type="button" class="btn sm" data-act="nreadall">Marcar todas como lidas</button><a class="btn sm" href="#notif" data-act="cclose">Configurar</a></div>
+</aside>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -392,6 +459,7 @@ upload:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
 refresh:'<path d="M20 11a8 8 0 0 0-14.5-4M4 4v4h4M4 13a8 8 0 0 0 14.5 4M20 20v-4h-4"/>',
 list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
+bell:'<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
 spark:'<path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/>'
 };
 var ic=function(n,s){s=s||20;return '<svg class="ic" viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>'};
@@ -424,7 +492,8 @@ var TABS=[
  {id:'mes',label:'Mês',short:'Mês',icon:'month'},
  {id:'dinheiro',label:'Dinheiro',short:'Dinheiro',icon:'wallet'},
  {id:'revisao',label:'Revisão do mês',short:'Revisão',icon:'review'},
- {id:'jeito',label:'Do seu jeito',short:'Ajustes',icon:'sliders'}
+ {id:'jeito',label:'Do seu jeito',short:'Ajustes',icon:'sliders'},
+ {id:'notif',label:'Notificações',short:'Avisos',icon:'bell',hidden:true}
 ];
 var SWATCHES=[
  {c:'#43e0c0',n:'Menta'},{c:'#6ea8ff',n:'Azul'},{c:'#a78bfa',n:'Violeta'},
@@ -437,7 +506,7 @@ function emptyState(){
   settings:{name:'Willian',accent:'#43e0c0',
    goals:{sleep:7.5,water:3,workout:5,protein:140,deep:3,reading:20,savings:30000},
    habits:{sleep:true,water:true,workout:true,protein:true,alcohol:true,deep:true,reading:true}},
-  log:{},tasks:[],focus:{},goals:[],deposits:[],reviews:{},alcoholStart:todayKey()};
+  log:{},tasks:[],focus:{},goals:[],deposits:[],reviews:{},alcoholStart:todayKey(),updatedAt:0,isSample:false};
 }
 function isObj(o){return o&&typeof o==='object'&&!Array.isArray(o)}
 function normalize(o){
@@ -458,11 +527,13 @@ function normalize(o){
    unit:String(g.unit||'').slice(0,20),start:Number(g.start)||0,current:Number(g.current)||0,target:Number(g.target)||0,
    deadline:/^\d{4}-\d{2}-\d{2}$/.test(g.deadline||'')?g.deadline:'',
    link:LINKS.some(function(l){return l.v===g.link})?(g.link||''):'',
+   touched:/^\d{4}-\d{2}-\d{2}$/.test(g.touched||'')?g.touched:todayKey(),
    plan:Array.isArray(g.plan)?g.plan.filter(isObj).map(function(p){return {id:String(p.id||uid()),text:String(p.text||'').slice(0,300),done:!!p.done,kind:p.kind==='mês'?'mês':(p.kind==='semana'?'semana':'extra')}}):[]};
  });
  if(Array.isArray(o.deposits)) d.deposits=o.deposits.filter(function(x){return isObj(x)&&isFinite(Number(x.amount))&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')}).map(function(x){return {id:String(x.id||uid()),date:x.date,amount:Number(x.amount),desc:String(x.desc||'').slice(0,120)}});
  if(isObj(o.reviews)) Object.keys(o.reviews).forEach(function(k){var r=o.reviews[k];if(/^\d{4}-\d{2}$/.test(k)&&isObj(r))d.reviews[k]={a:String(r.a||''),b:String(r.b||''),c:String(r.c||'')}});
  if(typeof o.alcoholStart==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o.alcoholStart)) d.alcoholStart=o.alcoholStart;
+ d.updatedAt=Number(o.updatedAt)||0;d.isSample=!!o.isSample;
  return d;
 }
 
@@ -516,6 +587,7 @@ function sampleData(){
   a:'Comecei a registrar tudo no planner e guardei o primeiro valor da meta.',
   b:'Alimentação desorganizada nos fins de semana.',
   c:'Planejar as refeições no domingo à noite.'};
+ s.isSample=true;
  return s;
 }
 
@@ -526,9 +598,12 @@ function load(){
  return d;
 }
 var warnedSave=false;
+var afterSave=null;
 function save(){
+ S.updatedAt=Date.now();
  try{localStorage.setItem(KEY,JSON.stringify(S))}
  catch(e){if(!warnedSave){warnedSave=true;toast('Não foi possível salvar neste navegador (armazenamento bloqueado ou cheio).')}}
+ if(afterSave)afterSave();
 }
 S=load();
 
@@ -745,7 +820,7 @@ var sortTasks=function(a){return a.slice().sort(function(x,y){return (x.done-y.d
 
 /* ---- HOJE ---- */
 function habitCard(h,body,done){
- return '<article class="card habit'+(done?' is-done':'')+'"><header><span class="hico">'+ic(h.icon,19)+'</span><h3>'+h.name+'</h3>'+(done?'<span class="badge ok">'+ic('check',13)+' Meta batida</span>':'')+'</header>'+body+'</article>';
+ return '<article id="h-'+h.id+'" class="card habit'+(done?' is-done':'')+'"><header><span class="hico">'+ic(h.icon,19)+'</span><h3>'+h.name+'</h3>'+(done?'<span class="badge ok">'+ic('check',13)+' Meta batida</span>':'')+'</header>'+body+'</article>';
 }
 VIEWS.hoje=function(){
  var now=new Date(),k=dkey(now),e=dayEntry(k),sc=dayScore(k),g=S.settings.goals;
@@ -841,7 +916,7 @@ VIEWS.hoje=function(){
 /* ---- METAS ---- */
 function goalCard(g){
  var v=goalView(g),st=STATUS[v.status],open=!!ui.openPlans[g.id];
- var h='<article class="card goal"><div class="top"><div><h3>'+esc(g.title)+'</h3></div><span class="badge '+st[0]+'">'+st[1]+'</span></div>';
+ var h='<article id="g-'+g.id+'" class="card goal"><div class="top"><div><h3>'+esc(g.title)+'</h3></div><span class="badge '+st[0]+'">'+st[1]+'</span></div>';
  h+='<div class="vals"><b>'+fv(v.cur,g.unit)+'</b><span>meta '+fv(v.target,g.unit)+'</span></div>'+bar(v.pct,v.status==='late'?'warn':'');
  h+='<div class="vals"><span class="num">'+Math.round(v.pct)+'% concluído</span><span>'+(g.deadline?(v.left===null?'':(v.left<0?'Prazo venceu em ':'Até ')+shortDate(g.deadline)+(v.left>=0?' · '+v.left+(v.left===1?' dia':' dias'):'')):'Sem prazo')+'</span></div>';
  if(g.link){h+='<p class="hint">'+ic('spark',14)+' Atualiza sozinha: '+esc(LINKS.filter(function(l){return l.v===g.link})[0].l.toLowerCase())+'.</p>'}
@@ -1033,6 +1108,7 @@ VIEWS.jeito=function(){
   '<p class="hint" style="margin-top:12px">Hábitos desligados somem do Hoje e deixam de contar na consistência.</p></section>';
  html+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Cor de destaque</h2></div><div class="swatches" role="group" aria-label="Cor de destaque">'+SWATCHES.map(function(c){return '<button type="button" class="swatch" style="background:'+c.c+'" data-act="accent" data-arg="'+c.c+'" aria-pressed="'+(s.accent.toLowerCase()===c.c)+'" aria-label="'+c.n+'" title="'+c.n+'">'+(s.accent.toLowerCase()===c.c?ic('check',18):'')+'</button>'}).join('')+
   '<label class="fld" style="flex-direction:row;align-items:center;gap:10px;margin-left:6px">Outra cor <input type="color" data-chg="accentcustom" value="'+s.accent+'" aria-label="Escolher outra cor de destaque"></label></div></section>';
+ html+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Notificações</h2></div><p class="hint" style="margin-bottom:14px">Conta, sincronização, avisos no celular, categorias, limite diário e horário de silêncio.</p><a class="btn" href="#notif">'+ic('bell',18)+' Abrir configurações de notificações</a></section>';
  html+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Seus dados</h2></div><p class="hint" style="margin-bottom:14px">Tudo é salvo automaticamente neste navegador. Exporte um arquivo JSON para guardar uma cópia ou levar para outro aparelho.</p><div class="chips">'+
   '<button type="button" class="btn" data-act="export">'+ic('download',18)+' Exportar JSON</button>'+
   '<label class="btn" tabindex="0" id="impLbl" data-act="importpick" role="button">'+ic('upload',18)+' Importar JSON<input type="file" accept="application/json,.json" data-chg="import" class="sr" tabindex="-1"></label>'+
@@ -1054,7 +1130,8 @@ function render(){
  view.innerHTML=VIEWS[tab.id]();
  view.classList.toggle('enter',ui.enter);ui.enter=false;
  [].forEach.call(document.querySelectorAll('[data-tab]'),function(a){
-  if(a.dataset.tab===tab.id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+  var navId=tab.id==='notif'?'jeito':tab.id;
+  if(a.dataset.tab===navId)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
  });
  $('#brandName').textContent=S.settings.name;
  document.title=tab.label+' · Planner 2027 — '+S.settings.name;
@@ -1063,12 +1140,17 @@ function render(){
   for(var i=0;i<els.length;i++){if(fkOf(els[i])===fk){f=els[i];break}}
   if(f){try{f.focus({preventScroll:true})}catch(e){f.focus()}}
  }
+ if(ui.pendingScroll){
+  var te=document.getElementById(ui.pendingScroll);ui.pendingScroll=null;
+  if(te){te.scrollIntoView({block:'center'});te.classList.add('flash');setTimeout(function(){te.classList.remove('flash')},2200);return}
+ }
  window.scrollTo(0,sy);
 }
 function buildNav(){
  var mk=function(t){return '<a href="#'+t.id+'" data-tab="'+t.id+'">'+ic(t.icon,t.id?20:20)+'<span class="lbl-full">'+t.label+'</span><span class="lbl-short">'+t.short+'</span></a>'};
- $('#navSide').innerHTML=TABS.map(mk).join('');
- $('#navBottom').innerHTML=TABS.map(function(t){return '<a href="#'+t.id+'" data-tab="'+t.id+'">'+ic(t.icon,22)+'<span>'+t.short+'</span></a>'}).join('');
+ var navTabs=TABS.filter(function(t){return !t.hidden});
+ $('#navSide').innerHTML=navTabs.map(mk).join('');
+ $('#navBottom').innerHTML=navTabs.map(function(t){return '<a href="#'+t.id+'" data-tab="'+t.id+'">'+ic(t.icon,22)+'<span>'+t.short+'</span></a>'}).join('');
 }
 function route(){
  var id=(location.hash||'').replace('#','');
@@ -1076,6 +1158,7 @@ function route(){
  var changed=ui.tab!==id;
  ui.tab=id;if(changed){ui.enter=true;window.scrollTo(0,0)}
  render();
+ if(id==='notif'&&AUTH)Promise.all([loadLog(),loadSubs(),refreshLocalSub()]).then(function(){if(ui.tab==='notif')render()}).catch(function(){});
 }
 function applyAccent(hex){
  var c=hex.replace('#',''),r=parseInt(c.slice(0,2),16),g=parseInt(c.slice(2,4),16),b=parseInt(c.slice(4,6),16);
@@ -1152,14 +1235,14 @@ A.goaladd=function(el){
  if(el.dataset.arg)ui.gfilter=el.dataset.arg;
  openForm({title:'Nova meta',fields:goalFields(),note:'Para metas de reduzir (ex.: peso), coloque o valor inicial maior que a meta.'}).then(function(v){
   if(!v)return;
-  S.goals.push({id:uid(),title:v.title,area:v.area,unit:v.unit,start:v.start,current:v.current,target:v.target,deadline:v.deadline,link:v.link,plan:[]});
+  S.goals.push({id:uid(),title:v.title,area:v.area,unit:v.unit,start:v.start,current:v.current,target:v.target,deadline:v.deadline,link:v.link,touched:todayKey(),plan:[]});
   save();render();toast('Meta criada.');
  });
 };
 A.goaledit=function(el){
  var g=findById(S.goals,el.dataset.id);if(!g)return;
  openForm({title:'Editar meta',fields:goalFields(g),note:g.link==='savings'?'A meta de valor guardado segue a configuração da aba Dinheiro.':''}).then(function(v){
-  if(!v)return;Object.assign(g,{title:v.title,area:v.area,unit:v.unit,start:v.start,current:v.current,target:v.target,deadline:v.deadline,link:v.link});
+  if(!v)return;Object.assign(g,{title:v.title,area:v.area,unit:v.unit,start:v.start,current:v.current,target:v.target,deadline:v.deadline,link:v.link,touched:todayKey()});
   save();render();
  });
 };
@@ -1173,7 +1256,7 @@ A.goaldel=function(el){
 C.goalcur=function(el){
  var g=findById(S.goals,el.dataset.id),v=Number(String(el.value).replace(',','.'));
  if(!g)return;if(!isFinite(v)||el.value.trim()===''){toast('Informe um número válido.');render();return}
- g.current=v;save();render();
+ g.current=v;g.touched=todayKey();save();render();
 };
 A.gfilter=function(el){ui.gfilter=el.dataset.arg;render()};
 A.plan=function(el){
@@ -1320,10 +1403,646 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)chec
 window.addEventListener('hashchange',route);
 window.addEventListener('storage',function(e){if(e.key===KEY&&e.newValue){try{S=normalize(JSON.parse(e.newValue));applyAccent(S.settings.accent);render()}catch(x){}}});
 
+/* ============ conta, sincronização e notificações ============ */
+var SB_URL='https://ohhbdtbwkhxqfcplhvya.supabase.co';
+var SB_KEY='sb_publishable_OJXR31IABNw7pWpUEMacyA_W26bLg5F'; /* chave pública (publishable): segura no front-end; o acesso é protegido por RLS */
+var AUTH_KEY='planner2027-auth-v1';
+var CATS=[
+ {id:'hidratacao',label:'Hidratação',group:'Corpo'},
+ {id:'treinos',label:'Treinos',group:'Corpo'},
+ {id:'bemestar',label:'Bem-estar',group:'Corpo'},
+ {id:'disciplina',label:'Disciplina',group:'Rotina'},
+ {id:'aprendizado',label:'Aprender',group:'Rotina'},
+ {id:'dinheiro',label:'Dinheiro',group:'Planejamento'},
+ {id:'metas',label:'Metas',group:'Planejamento'},
+ {id:'planejamento',label:'Planejamento',group:'Planejamento'},
+ {id:'conquistas',label:'Conquistas',group:'Reconhecimento'}
+];
+var catLabel=function(id){var c=CATS.filter(function(x){return x.id===id})[0];return c?c.label:id};
+var AUTH=null;try{AUTH=JSON.parse(localStorage.getItem(AUTH_KEY)||'null')}catch(e){}
+if(!AUTH||!AUTH.access_token||!AUTH.user)AUTH=null;
+var N={prefs:null,items:[],unread:0,hasMore:false,loaded:false,subs:[],log:[],localSub:undefined,swOk:false,busy:false,
+ filter:'all',email:'',codeStep:false,testResult:null,loginBusy:false};
+var SYNC={state:'off',dirty:false,timer:null,pushing:false,adopting:false,last:0,err:'',evtAt:0};
+var DEFAULT_CATS={};CATS.forEach(function(c){DEFAULT_CATS[c.id]=true});
+
+/* ---------- HTTP ---------- */
+function saveAuth(){try{if(AUTH)localStorage.setItem(AUTH_KEY,JSON.stringify(AUTH));else localStorage.removeItem(AUTH_KEY)}catch(e){}}
+function errMsg(j,st){return (j&&(j.msg||j.message||j.error_description||j.error))||('Erro '+st)}
+function toSession(j,prevUser){
+ var exp=j.expires_at||(Math.floor(Date.now()/1000)+(j.expires_in||3600));
+ var u=j.user?{id:j.user.id,email:j.user.email}:prevUser;
+ return {access_token:j.access_token,refresh_token:j.refresh_token,expires_at:exp,user:u};
+}
+function authCall(path,body,qs,bearer){
+ var h={apikey:SB_KEY,'Content-Type':'application/json'};if(bearer)h.Authorization='Bearer '+bearer;
+ return fetch(SB_URL+'/auth/v1/'+path+(qs||''),{method:'POST',headers:h,body:JSON.stringify(body||{})}).then(function(r){
+  return r.text().then(function(t){
+   var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok){var er=new Error(errMsg(j,r.status));er.status=r.status;throw er}
+   return j;
+  });
+ });
+}
+var refreshing=null;
+function token(){
+ if(!AUTH)return Promise.resolve(null);
+ if(AUTH.expires_at*1000-Date.now()>60000)return Promise.resolve(AUTH.access_token);
+ if(!refreshing){
+  refreshing=authCall('token',{refresh_token:AUTH.refresh_token},'?grant_type=refresh_token').then(function(j){
+   AUTH=toSession(j,AUTH&&AUTH.user);saveAuth();wsToken();return AUTH.access_token;
+  }).catch(function(e){
+   if(e.status===400||e.status===401||e.status===403)signOutLocal('Sua sessão expirou. Entre novamente.');
+   throw e;
+  }).then(function(v){refreshing=null;return v},function(e){refreshing=null;throw e});
+ }
+ return refreshing;
+}
+function rest(path,o){
+ o=o||{};
+ return token().then(function(t){
+  if(!t)throw new Error('Sem sessão');
+  var h=Object.assign({apikey:SB_KEY,Authorization:'Bearer '+t},o.headers||{});
+  if(o.body!==undefined)h['Content-Type']='application/json';
+  return fetch(SB_URL+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined});
+ }).then(function(r){
+  if(o.raw)return r;
+  return r.text().then(function(t){
+   var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok){var er=new Error(errMsg(j,r.status));er.status=r.status;throw er}
+   return j;
+  });
+ });
+}
+function callFn(mode,extra){
+ return token().then(function(t){
+  return fetch(SB_URL+'/functions/v1/notify',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({mode:mode},extra||{}))});
+ }).then(function(r){
+  return r.text().then(function(t){
+   var j=null;try{j=t?JSON.parse(t):null}catch(e){}
+   if(!r.ok){var er=new Error((j&&(j.message||j.error))||('Erro '+r.status));er.status=r.status;throw er}
+   return j;
+  });
+ });
+}
+
+/* ---------- login (link mágico ou código) ---------- */
+function parseAuthHash(){
+ var h=location.hash||'';
+ if(h.indexOf('access_token=')<0&&h.indexOf('error_description=')<0)return null;
+ var p=new URLSearchParams(h.slice(1));
+ history.replaceState(null,'',location.pathname+location.search);
+ if(p.get('error_description')){setTimeout(function(){toast('Login não concluído: '+p.get('error_description').replace(/\+/g,' '))},300);return null}
+ if(!p.get('access_token'))return null;
+ return {access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),
+  expires_at:Number(p.get('expires_at'))||(Math.floor(Date.now()/1000)+Number(p.get('expires_in')||3600)),user:null};
+}
+function finishAuthFromHash(cb){
+ return fetch(SB_URL+'/auth/v1/user',{headers:{apikey:SB_KEY,Authorization:'Bearer '+cb.access_token}}).then(function(r){
+  return r.json().then(function(u){
+   if(!r.ok)throw new Error(errMsg(u,r.status));
+   AUTH=Object.assign({},cb,{user:{id:u.id,email:u.email}});saveAuth();
+   toast('Login feito.');return afterSignIn();
+  });
+ }).catch(function(e){AUTH=null;saveAuth();toast('Não foi possível concluir o login: '+e.message)});
+}
+function afterSignIn(){
+ renderBell();
+ var step=function(f){return function(){return Promise.resolve().then(f).catch(function(e){console.warn('planner:',e&&e.message)})}};
+ return Promise.resolve()
+  .then(step(function(){return loadPrefs(true)}))
+  .then(step(syncPull))
+  .then(step(function(){return loadNotifs()}))
+  .then(step(loadSubs))
+  .then(step(silentRegister))
+  .then(function(){
+   connectWS();
+   if(ui.pendingRead){var id=ui.pendingRead;ui.pendingRead=null;markRead(id)}
+   render();renderBell();renderCenter();
+  });
+}
+function signOutLocal(msg){
+ closeWS();AUTH=null;saveAuth();
+ N.prefs=null;N.items=[];N.unread=0;N.loaded=false;N.subs=[];N.log=[];N.localSub=undefined;N.testResult=null;N.codeStep=false;
+ SYNC.state='off';clearTimeout(SYNC.timer);
+ if(msg)toast(msg);
+ render();renderBell();renderCenter();
+}
+
+/* ---------- preferências ---------- */
+function detectTz(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Sao_Paulo'}catch(e){return 'America/Sao_Paulo'}}
+function prefsView(r){
+ var p=Object.assign({enabled:true,daily_limit:4,quiet_start:'22:00:00',quiet_end:'07:00:00',timezone:'America/Sao_Paulo'},r||{});
+ p.categories=Object.assign({},DEFAULT_CATS,(r&&r.categories)||{});
+ return p;
+}
+function loadPrefs(create){
+ return rest('notification_preferences?select=enabled,categories,daily_limit,quiet_start,quiet_end,timezone&user_id=eq.'+AUTH.user.id).then(function(rows){
+  if(rows&&rows[0]){N.prefs=prefsView(rows[0]);return}
+  if(!create)return;
+  var def=prefsView({timezone:detectTz()});
+  return rest('notification_preferences?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:[Object.assign({user_id:AUTH.user.id},def)]}).then(function(){N.prefs=def});
+ });
+}
+function savePrefs(patch){
+ var next=Object.assign({},N.prefs,patch);
+ var prev=N.prefs;N.prefs=next;render();
+ return rest('notification_preferences?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:[Object.assign({user_id:AUTH.user.id},next)]}).catch(function(e){
+  N.prefs=prev;render();toast('Não foi possível salvar: '+e.message);
+ });
+}
+
+/* ---------- sincronização do planner ---------- */
+function setSyncState(s,err){SYNC.state=s;SYNC.err=err||''}
+afterSave=function(){
+ if(!AUTH||SYNC.adopting)return;
+ if(S.isSample){setSyncState('sample');return}
+ SYNC.dirty=true;setSyncState('pending');
+ clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncPush,2500);
+};
+function syncPush(){
+ if(!AUTH||SYNC.pushing||!SYNC.dirty||S.isSample)return Promise.resolve();
+ SYNC.pushing=true;SYNC.dirty=false;
+ var ts=S.updatedAt||Date.now();
+ return rest('planner_state?on_conflict=user_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},
+  body:[{user_id:AUTH.user.id,data:S,client_updated_at:new Date(ts).toISOString()}]}).then(function(){
+  setSyncState(SYNC.dirty?'pending':'ok');SYNC.last=Date.now();
+  if(Date.now()-SYNC.evtAt>8000){
+   SYNC.evtAt=Date.now();
+   callFn('event').then(function(){return loadNotifs()}).then(function(){renderBell();renderCenter()}).catch(function(){});
+  }
+ }).catch(function(e){
+  SYNC.dirty=true;setSyncState('error',e.message);
+  clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncPush,20000);
+ }).then(function(){SYNC.pushing=false;if(SYNC.dirty&&SYNC.state==='pending'){clearTimeout(SYNC.timer);SYNC.timer=setTimeout(syncPush,2500)}if(ui.tab==='notif')render()});
+}
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function syncPull(){
+ if(!AUTH||SYNC.dirty||SYNC.pushing)return Promise.resolve();
+ return rest('planner_state?select=data,client_updated_at&user_id=eq.'+AUTH.user.id).then(function(rows){
+  var remote=rows&&rows[0];
+  if(!remote||!remote.data||!isObj(remote.data)){
+   if(S.isSample){setSyncState('sample');return}
+   SYNC.dirty=true;return syncPush();
+  }
+  var rts=Date.parse(remote.client_updated_at)||0;
+  if(S.isSample||rts>(S.updatedAt||0)){
+   SYNC.adopting=true;
+   S=normalize(remote.data);S.updatedAt=rts;S.isSample=false;persistLocal();
+   applyAccent(S.settings.accent);SYNC.adopting=false;setSyncState('ok');SYNC.last=Date.now();render();
+  }else if((S.updatedAt||0)>rts){SYNC.dirty=true;return syncPush()}
+  else{setSyncState('ok');SYNC.last=SYNC.last||Date.now()}
+ });
+}
+
+/* ---------- central de notificações ---------- */
+var NCOLS='id,title,body,category,type,status,target,created_at,sent_at,accepted_at,read_at';
+function loadNotifs(more){
+ if(!AUTH)return Promise.resolve();
+ var q='notifications?select='+NCOLS+'&type=neq.test&order=created_at.desc&limit=50';
+ if(more&&N.items.length)q+='&created_at=lt.'+encodeURIComponent(N.items[N.items.length-1].created_at);
+ return rest(q).then(function(rows){
+  rows=rows||[];N.hasMore=rows.length===50;
+  if(more)N.items=N.items.concat(rows);
+  else{
+   var seen={};rows.forEach(function(r){seen[r.id]=1});
+   N.items=rows.concat(N.items.filter(function(x){return !seen[x.id]&&x.created_at<(rows.length?rows[rows.length-1].created_at:'')}));
+  }
+  N.loaded=true;
+  return countUnread();
+ });
+}
+function countUnread(){
+ return rest('notifications?select=id&read_at=is.null&type=neq.test',{method:'HEAD',raw:true,headers:{Prefer:'count=exact'}}).then(function(r){
+  var m=(r.headers.get('content-range')||'').match(/\/(\d+)$/);
+  N.unread=m?Number(m[1]):N.items.filter(function(i){return !i.read_at}).length;
+ }).catch(function(){N.unread=N.items.filter(function(i){return !i.read_at}).length});
+}
+function markRead(id){
+ var it=N.items.filter(function(x){return x.id===id})[0];
+ if(it&&it.read_at)return Promise.resolve();
+ var now=new Date().toISOString();
+ if(it){it.read_at=now;N.unread=Math.max(0,N.unread-1);renderBell();renderCenter()}
+ if(!AUTH)return Promise.resolve();
+ return rest('notifications?id=eq.'+encodeURIComponent(id)+'&read_at=is.null',{method:'PATCH',headers:{Prefer:'return=minimal'},body:{read_at:now}}).catch(function(){});
+}
+function markAllRead(){
+ var now=new Date().toISOString();
+ N.items.forEach(function(i){if(!i.read_at)i.read_at=now});N.unread=0;renderBell();renderCenter();
+ return rest('notifications?read_at=is.null&type=neq.test',{method:'PATCH',headers:{Prefer:'return=minimal'},body:{read_at:now}}).catch(function(e){toast('Não foi possível marcar todas como lidas: '+e.message)});
+}
+function whenLabel(iso){
+ var d=new Date(iso),k=dkey(d),t=todayKey();
+ if(k===t)return 'Hoje';
+ if(k===dkey(addDays(new Date(),-1)))return 'Ontem';
+ return d.getDate()+' de '+new Date(2000,d.getMonth(),1).toLocaleDateString('pt-BR',{month:'long'});
+}
+var hhmmOf=function(iso){return new Date(iso).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+var dtOf=function(iso){return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+
+function renderBell(){
+ var b=$('#bellBtn'),dot=$('#bellDot');if(!b)return;
+ var n=AUTH?N.unread:0;
+ b.setAttribute('aria-label',n?('Notificações, '+n+(n===1?' não lida':' não lidas')):'Notificações');
+ if(dot){dot.hidden=!n;dot.textContent=n>99?'99+':String(n)}
+}
+function renderCenter(){
+ var box=$('#clist'),foot=$('#cfoot');if(!box)return;
+ var tabs=$('#ctabs');
+ if(!AUTH){
+  if(tabs)tabs.hidden=true;if(foot)foot.hidden=true;
+  box.innerHTML='<div class="empty">Entre na sua conta para sincronizar os dados e receber notificações.<br><a class="btn primary" style="margin-top:14px" href="#notif" data-act="cclose">Entrar</a></div>';return;
+ }
+ if(tabs){tabs.hidden=false;[].forEach.call(tabs.querySelectorAll('[data-arg]'),function(c){c.setAttribute('aria-pressed',String(c.dataset.arg===N.filter))})}
+ if(foot)foot.hidden=false;
+ var list=N.items.filter(function(i){return N.filter==='all'||!i.read_at});
+ if(!N.loaded){box.innerHTML='<div class="empty">Carregando…</div>';return}
+ if(!list.length){box.innerHTML='<div class="empty">'+(N.filter==='unread'?'Nenhuma notificação não lida.':'Nenhuma notificação ainda. Elas aparecem aqui quando o Planner identificar algo relevante.')+'</div>';return}
+ var html='',last='';
+ list.forEach(function(i){
+  var lab=whenLabel(i.created_at);
+  if(lab!==last){html+='<h3 class="cday">'+esc(lab)+'</h3>';last=lab}
+  html+='<div class="nitem'+(i.read_at?'':' unread')+'"><button type="button" class="nmain" data-act="nopen" data-id="'+esc(i.id)+'"><span class="ndot" aria-hidden="true"></span><span class="ntxt"><span class="nmeta">'+esc(catLabel(i.category))+' · '+hhmmOf(i.created_at)+(i.read_at?'':'<span class="sr"> (não lida)</span>')+'</span><span class="nbody">'+esc(i.body)+'</span></span></button>'+
+   (i.read_at?'':'<button type="button" class="icon-btn" data-act="nread" data-id="'+esc(i.id)+'" aria-label="Marcar como lida" title="Marcar como lida">'+ic('check',18)+'</button>')+'</div>';
+ });
+ if(N.hasMore)html+='<div style="padding:12px 4px"><button type="button" class="btn sm" style="width:100%" data-act="nmore">Carregar histórico mais antigo</button></div>';
+ box.innerHTML=html;
+}
+var lastFocusBeforeCenter=null;
+function openCenter(){
+ var c=$('#center'),s=$('#scrim');if(!c)return;
+ lastFocusBeforeCenter=document.activeElement;
+ c.classList.add('open');s.classList.add('show');c.removeAttribute('inert');
+ document.body.style.overflow='hidden';
+ renderCenter();
+ if(AUTH)loadNotifs().then(function(){renderBell();renderCenter()}).catch(function(){});
+ var x=$('#cclose');if(x)x.focus();
+}
+function closeCenter(){
+ var c=$('#center'),s=$('#scrim');if(!c)return;
+ c.classList.remove('open');s.classList.remove('show');c.setAttribute('inert','');
+ document.body.style.overflow='';
+ if(lastFocusBeforeCenter&&lastFocusBeforeCenter.focus){try{lastFocusBeforeCenter.focus()}catch(e){}}
+}
+function gotoTarget(t){
+ t=t||{};var tab=TABS.some(function(x){return x.id===t.tab})?t.tab:'hoje';
+ if(t.goal){ui.gfilter='Todas';ui.pendingScroll='g-'+t.goal}
+ else if(t.habit)ui.pendingScroll='h-'+t.habit;
+ if(location.hash==='#'+tab)render();else location.hash='#'+tab;
+}
+A.bell=function(){var c=$('#center');if(c&&c.classList.contains('open'))closeCenter();else openCenter()};
+A.cclose=function(){closeCenter()};
+A.nopen=function(el){
+ var id=el.dataset.id,it=N.items.filter(function(x){return x.id===id})[0];
+ markRead(id);closeCenter();if(it)gotoTarget(it.target);
+};
+A.nread=function(el){markRead(el.dataset.id)};
+A.nreadall=function(){markAllRead()};
+A.nmore=function(){loadNotifs(true).then(function(){renderCenter()}).catch(function(e){toast('Não foi possível carregar: '+e.message)})};
+A.nfilter=function(el){N.filter=el.dataset.arg;renderCenter()};
+document.addEventListener('keydown',function(e){
+ var c=$('#center');if(!c||!c.classList.contains('open'))return;
+ if(e.key==='Escape'){closeCenter();return}
+ if(e.key==='Tab'){
+  var f=[].filter.call(c.querySelectorAll('button,a[href],input,select'),function(x){return !x.disabled&&!x.hidden&&x.offsetParent!==null});
+  if(!f.length)return;var a=f[0],b=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===a){e.preventDefault();b.focus()}
+  else if(!e.shiftKey&&document.activeElement===b){e.preventDefault();a.focus()}
+ }
+});
+$('#scrim').addEventListener('click',closeCenter);
+
+/* ---------- Realtime (WebSocket do Supabase) com atualização periódica de reserva ---------- */
+var WS={sock:null,hb:null,retry:0,ref:1,dead:false};
+function wsSend(topic,event,payload){if(WS.sock&&WS.sock.readyState===1)WS.sock.send(JSON.stringify({topic:topic,event:event,payload:payload,ref:String(WS.ref++)}))}
+function wsToken(){if(AUTH)wsSend('realtime:public:notifications','access_token',{access_token:AUTH.access_token})}
+function closeWS(){WS.dead=true;clearInterval(WS.hb);if(WS.sock){try{WS.sock.close()}catch(e){}}WS.sock=null}
+function connectWS(){
+ if(!AUTH||WS.sock||typeof WebSocket==='undefined')return;
+ WS.dead=false;var s;
+ try{s=new WebSocket(SB_URL.replace('https://','wss://')+'/realtime/v1/websocket?apikey='+encodeURIComponent(SB_KEY)+'&vsn=1.0.0')}catch(e){return}
+ WS.sock=s;
+ s.onopen=function(){
+  WS.retry=0;
+  wsSend('realtime:public:notifications','phx_join',{config:{broadcast:{ack:false,self:false},presence:{key:''},postgres_changes:[{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+AUTH.user.id}]},access_token:AUTH.access_token});
+  clearInterval(WS.hb);WS.hb=setInterval(function(){wsSend('phoenix','heartbeat',{})},25000);
+ };
+ s.onmessage=function(m){
+  var d;try{d=JSON.parse(m.data)}catch(e){return}
+  if(d.event==='postgres_changes'&&d.payload&&d.payload.data)onRealtime(d.payload.data);
+ };
+ s.onclose=function(){
+  clearInterval(WS.hb);WS.sock=null;
+  if(!WS.dead&&AUTH){WS.retry=Math.min(WS.retry+1,6);setTimeout(connectWS,Math.min(30000,1000*Math.pow(2,WS.retry)))}
+ };
+ s.onerror=function(){try{s.close()}catch(e){}};
+}
+function onRealtime(ch){
+ var r=ch.record;if(!r||!r.id||r.type==='test')return;
+ var i=-1;N.items.forEach(function(x,k){if(x.id===r.id)i=k});
+ if(ch.type==='INSERT'&&i<0){
+  N.items.unshift(r);N.items.sort(function(a,b){return a.created_at<b.created_at?1:-1});
+  if(!r.read_at)N.unread++;
+ }else if(i>=0){
+  N.items[i]=Object.assign(N.items[i],r);
+  countUnread().then(function(){renderBell();renderCenter()});
+ }
+ renderBell();renderCenter();
+}
+setInterval(function(){
+ if(AUTH&&!document.hidden)loadNotifs().then(function(){renderBell();renderCenter()}).catch(function(){});
+},120000);
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden||!AUTH)return;
+ syncPull().then(function(){return loadNotifs()}).then(function(){renderBell();renderCenter()}).catch(function(){});
+ if(!WS.sock)connectWS();
+});
+window.addEventListener('online',function(){if(AUTH){if(SYNC.dirty)syncPush();connectWS()}});
+
+/* ---------- Web Push ---------- */
+var IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function pushEnv(){
+ var secure=location.protocol==='https:'||location.hostname==='localhost';
+ if(!secure)return {ok:false,why:'Abra o Planner por um endereço https (como o do seu GitHub Pages). Notificações não funcionam em arquivo local.'};
+ if(!('serviceWorker' in navigator))return {ok:false,why:'Este navegador não permite Service Worker, necessário para notificações push.'};
+ if(IOS&&!standalone())return {ok:false,ios:true,why:'No iPhone e no iPad (iOS 16.4 ou superior), as notificações só funcionam com o Planner instalado na Tela de Início.'};
+ if(!('PushManager' in window)||!('Notification' in window))return {ok:false,why:'Este navegador não oferece Web Push. No iPhone, use o iOS 16.4 ou superior e instale o Planner na Tela de Início.'};
+ return {ok:true,perm:Notification.permission};
+}
+function deviceInfo(){
+ var ua=navigator.userAgent,os=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':/Linux/.test(ua)?'Linux':'Dispositivo';
+ var br=/Edg\//.test(ua)?'Edge':/OPR\//.test(ua)?'Opera':/Firefox\//.test(ua)?'Firefox':/Chrome\//.test(ua)?'Chrome':/Safari\//.test(ua)?'Safari':'Navegador';
+ return {label:os+' · '+br+(standalone()?' (app instalado)':''),browser:br,platform:os};
+}
+function u8(b64){var p=(b64+'='.repeat((4-b64.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'),r=atob(p),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function sameKey(buf,arr){var a=new Uint8Array(buf);if(a.length!==arr.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==arr[i])return false;return true}
+function vapidKey(){
+ return fetch(SB_URL+'/functions/v1/notify?vapid=1',{headers:{apikey:SB_KEY}}).then(function(r){
+  if(!r.ok)throw new Error('Servidor de notificações indisponível ('+r.status+')');return r.json();
+ }).then(function(j){if(!j.publicKey)throw new Error('Chave VAPID indisponível');return j.publicKey});
+}
+function subscribeAndRegister(){
+ var reg,key;
+ return navigator.serviceWorker.ready.then(function(r){reg=r;return vapidKey()}).then(function(k){
+  key=u8(k);return reg.pushManager.getSubscription();
+ }).then(function(sub){
+  if(sub&&sub.options&&sub.options.applicationServerKey&&!sameKey(sub.options.applicationServerKey,key))return sub.unsubscribe().then(function(){return null});
+  return sub;
+ }).then(function(sub){
+  return sub||reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+ }).then(function(sub){
+  var j=sub.toJSON(),d=deviceInfo();
+  return rest('rpc/register_push_subscription',{method:'POST',body:{p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth,p_label:d.label,p_browser:d.browser,p_platform:d.platform,p_ua:navigator.userAgent}}).then(function(){N.localSub=j.endpoint});
+ });
+}
+function silentRegister(){
+ var env=pushEnv();
+ if(!env.ok||Notification.permission!=='granted')return refreshLocalSub();
+ return subscribeAndRegister().catch(function(){}).then(refreshLocalSub);
+}
+function refreshLocalSub(){
+ if(!('serviceWorker' in navigator))return Promise.resolve();
+ return navigator.serviceWorker.getRegistration().then(function(reg){
+  N.swOk=!!(reg&&(reg.active||reg.waiting||reg.installing));
+  return reg&&reg.pushManager?reg.pushManager.getSubscription():null;
+ }).then(function(sub){N.localSub=sub?sub.endpoint:null}).catch(function(){});
+}
+function loadSubs(){
+ if(!AUTH)return Promise.resolve();
+ return rest('push_subscriptions?select=id,endpoint,device_label,platform,status,last_success_at,last_error,created_at&order=created_at.desc').then(function(r){N.subs=r||[]});
+}
+function loadLog(){
+ if(!AUTH)return Promise.resolve();
+ return rest('notifications?select=id,body,category,type,status,created_at,sent_at,accepted_at,read_at&order=created_at.desc&limit=12').then(function(r){N.log=r||[]});
+}
+A.pushon=function(){
+ if(!AUTH){toast('Entre na sua conta primeiro.');return}
+ var env=pushEnv();if(!env.ok){toast(env.why);return}
+ N.busy=true;render();
+ /* a permissão é pedida aqui, a partir do clique do usuário */
+ Notification.requestPermission().then(function(perm){
+  if(perm!=='granted'){toast(perm==='denied'?'Permissão negada. Para liberar, use as configurações do navegador ou do sistema.':'A permissão não foi concedida.');return}
+  return subscribeAndRegister().then(function(){toast('Este aparelho está inscrito para receber notificações.')});
+ }).catch(function(e){toast('Não foi possível ativar: '+e.message)}).then(function(){
+  N.busy=false;return Promise.all([loadSubs().catch(function(){}),refreshLocalSub()]);
+ }).then(render);
+};
+A.pushoff=function(){
+ N.busy=true;render();
+ navigator.serviceWorker.getRegistration().then(function(reg){return reg&&reg.pushManager.getSubscription()}).then(function(sub){
+  if(!sub)return;var ep=sub.endpoint;
+  return sub.unsubscribe().then(function(){return rest('push_subscriptions?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE',headers:{Prefer:'return=minimal'}})});
+ }).then(function(){toast('Notificações desativadas neste aparelho.')}).catch(function(e){toast('Não foi possível desativar: '+e.message)}).then(function(){
+  N.busy=false;return Promise.all([loadSubs().catch(function(){}),refreshLocalSub()]);
+ }).then(render);
+};
+A.devdel=function(el){
+ var id=el.dataset.id,d=N.subs.filter(function(x){return x.id===id})[0];
+ rest('push_subscriptions?id=eq.'+encodeURIComponent(id),{method:'DELETE',headers:{Prefer:'return=minimal'}}).then(function(){
+  if(d&&d.endpoint===N.localSub&&'serviceWorker' in navigator)return navigator.serviceWorker.getRegistration().then(function(reg){return reg&&reg.pushManager.getSubscription()}).then(function(s){return s&&s.unsubscribe()});
+ }).then(function(){return Promise.all([loadSubs(),refreshLocalSub()])}).then(function(){toast('Aparelho removido.');render()}).catch(function(e){toast('Não foi possível remover: '+e.message)});
+};
+A.pushtest=function(){
+ N.busy=true;N.testResult=null;render();
+ callFn('test').then(function(r){N.testResult={ok:true,r:r}}).catch(function(e){N.testResult={ok:false,msg:e.message}}).then(function(){
+  N.busy=false;return Promise.all([loadSubs().catch(function(){}),loadLog().catch(function(){}),refreshLocalSub()]);
+ }).then(render);
+};
+
+/* ---------- login: ações ---------- */
+F.login=function(f){
+ var email=f.elements.email.value.trim();
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast('Digite um e-mail válido.');return}
+ N.loginBusy=true;N.email=email;render();
+ authCall('otp',{email:email,create_user:true},'?redirect_to='+encodeURIComponent(location.origin+location.pathname)).then(function(){
+  N.codeStep=true;toast('Enviamos um e-mail para '+email+'.');
+ }).catch(function(e){toast('Não foi possível enviar o e-mail: '+e.message)}).then(function(){N.loginBusy=false;render()});
+};
+F.code=function(f){
+ var code=f.elements.code.value.replace(/\s/g,'');
+ if(!/^\d{4,10}$/.test(code)){toast('Digite o código numérico do e-mail.');return}
+ if(!N.email){toast('Informe o e-mail primeiro.');return}
+ N.loginBusy=true;render();
+ authCall('verify',{type:'email',email:N.email,token:code}).then(function(j){
+  AUTH=toSession(j,null);saveAuth();N.codeStep=false;toast('Login feito.');return afterSignIn();
+ }).catch(function(e){toast('Código inválido ou expirado: '+e.message)}).then(function(){N.loginBusy=false;render()});
+};
+A.codeback=function(){N.codeStep=false;render()};
+A.signout=function(){
+ var done=function(){
+  var t=AUTH&&AUTH.access_token;
+  (t?authCall('logout',{},'',t).catch(function(){}):Promise.resolve()).then(function(){signOutLocal('Você saiu da conta.')});
+ };
+ /* remove a inscrição push deste aparelho para ele não continuar recebendo avisos desta conta */
+ if('serviceWorker' in navigator&&AUTH){
+  navigator.serviceWorker.getRegistration().then(function(reg){return reg&&reg.pushManager.getSubscription()}).then(function(sub){
+   if(!sub)return;var ep=sub.endpoint;
+   return rest('push_subscriptions?endpoint=eq.'+encodeURIComponent(ep),{method:'DELETE',headers:{Prefer:'return=minimal'}}).catch(function(){}).then(function(){return sub.unsubscribe()});
+  }).catch(function(){}).then(done);
+ }else done();
+};
+A.syncnow=function(){
+ if(!AUTH)return;
+ if(S.isSample){toast('Dados de exemplo não são sincronizados.');return}
+ SYNC.dirty=true;setSyncState('pending');render();syncPush().then(function(){return syncPull()}).then(render);
+};
+
+/* ---------- preferências: ações ---------- */
+C.nmaster=function(el){savePrefs({enabled:el.checked})};
+C.ncat=function(el){var c=Object.assign({},N.prefs.categories);c[el.dataset.id]=el.checked;savePrefs({categories:c})};
+C.nlimit=function(el){
+ var v=Math.round(Number(el.value));
+ if(!isFinite(v)||v<1||v>12){toast('O limite diário deve ficar entre 1 e 12.');render();return}
+ savePrefs({daily_limit:v});
+};
+C.nquiet=function(el){
+ if(!/^\d{2}:\d{2}$/.test(el.value)){toast('Informe um horário válido.');render();return}
+ var p={};p[el.dataset.id]=el.value;savePrefs(p);
+};
+C.ntz=function(el){
+ var v=el.value.trim();
+ try{new Intl.DateTimeFormat('pt-BR',{timeZone:v});if(!/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/.test(v))throw new Error('x')}catch(e){toast('Fuso horário inválido. Exemplo: America/Sao_Paulo.');render();return}
+ savePrefs({timezone:v});
+};
+
+/* ---------- página Notificações ---------- */
+var STATUS_TXT={
+ created:['','Criada'],
+ no_device:['','Criada na central (nenhum aparelho inscrito)'],
+ suppressed_quiet:['','Criada na central (horário de silêncio, sem push)'],
+ attempted:['run','Tentativa de envio em andamento'],
+ accepted:['ok','Aceita pelo serviço push'],
+ failed:['late','Falha no envio']
+};
+function syncLine(){
+ if(!AUTH)return 'Sem conta: os dados ficam só neste navegador.';
+ if(S.isSample)return 'Pausada: você está com dados de exemplo.';
+ if(SYNC.state==='pending')return 'Salvando na nuvem…';
+ if(SYNC.state==='error')return 'Falha ao sincronizar ('+esc(SYNC.err)+'). Nova tentativa automática em instantes.';
+ if(SYNC.state==='ok'&&SYNC.last)return 'Sincronizado às '+new Date(SYNC.last).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';
+ return 'Sincronização ativa.';
+}
+VIEWS.notif=function(){
+ var env=pushEnv(),p=N.prefs;
+ var h='<div class="pagehead"><div><a class="hint backlink" href="#jeito">'+ic('chevl',14)+' Do seu jeito</a><h1 class="h1" style="margin-top:6px">Notificações</h1></div></div>';
+
+ /* conta */
+ h+='<section class="card"><div class="cardhead"><h2 class="h2">Conta e sincronização</h2></div>';
+ if(!AUTH){
+  h+='<p class="hint" style="margin-bottom:12px">Entre com seu e-mail para sincronizar os dados na nuvem e receber notificações. Não há senha: você recebe um link de acesso.</p>';
+  h+='<form data-form="login" class="inline"><input type="email" name="email" data-name="loginemail" value="'+esc(N.email)+'" placeholder="voce@email.com" autocomplete="email" aria-label="Seu e-mail" required><button class="btn primary" type="submit"'+(N.loginBusy?' disabled':'')+'>Enviar link</button></form>';
+  if(N.codeStep){
+   h+='<p class="hint" style="margin:14px 0 8px">Abra o e-mail e toque no link. Se o link abrir fora do app instalado (comum no iPhone), digite aqui o código numérico que vem no e-mail, quando houver.</p>'+
+    '<form data-form="code" class="inline"><input type="text" name="code" data-name="logincode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Código do e-mail" aria-label="Código do e-mail"><button class="btn" type="submit"'+(N.loginBusy?' disabled':'')+'>Entrar com código</button></form>'+
+    '<p class="hint" style="margin-top:10px"><button type="button" class="linkbtn" style="padding:0" data-act="codeback">Usar outro e-mail</button></p>';
+  }
+ }else{
+  h+='<div class="kv"><span>Conta</span><b>'+esc(AUTH.user.email||'')+'</b></div><div class="kv"><span>Sincronização</span><b>'+syncLine()+'</b></div>'+
+   '<div class="chips" style="margin-top:14px"><button type="button" class="btn sm" data-act="syncnow">'+ic('refresh',16)+' Sincronizar agora</button><button type="button" class="btn sm danger" data-act="signout">Sair da conta</button></div>';
+ }
+ if(S.isSample){
+  h+='<div class="notice" style="margin-top:16px"><b>Você está usando dados de exemplo.</b><p>Eles não são enviados para a nuvem e não geram notificações, para que nenhum aviso seja baseado em informações fictícias. Quando quiser usar de verdade, limpe os dados de exemplo.</p><button type="button" class="btn sm" data-act="wipe">'+ic('trash',16)+' Limpar dados de exemplo e começar do zero</button></div>';
+ }
+ h+='</section>';
+
+ /* este aparelho */
+ var perm=env.ok?Notification.permission:null,subbed=!!N.localSub;
+ h+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Este aparelho</h2></div>';
+ h+='<div class="kv"><span>Permissão</span><b>'+(perm==='granted'?'Concedida':perm==='denied'?'Bloqueada':perm==='default'?'Ainda não solicitada':'Indisponível')+'</b></div>'+
+  '<div class="kv"><span>Service Worker</span><b>'+(N.swOk?'Ativo':'Inativo')+'</b></div>'+
+  '<div class="kv"><span>Instalado na Tela de Início</span><b>'+(standalone()?'Sim':'Não')+'</b></div>'+
+  '<div class="kv"><span>Inscrição push</span><b>'+(subbed?'Ativa neste aparelho':'Não inscrito')+'</b></div>';
+ if(!env.ok){
+  h+='<div class="notice" style="margin-top:14px"><p>'+esc(env.why)+'</p>'+(env.ios?'<ol class="steps"><li>Abra o Planner no Safari.</li><li>Toque em Compartilhar e depois em Adicionar à Tela de Início.</li><li>Abra o Planner pelo ícone novo e volte a esta página.</li><li>Entre na conta e toque em Ativar notificações.</li></ol>':'')+'</div>';
+ }else if(perm==='denied'){
+  h+='<div class="notice" style="margin-top:14px"><p>As notificações estão bloqueadas para este site. Só é possível liberar nas configurações do navegador ou do sistema (no iPhone: Ajustes, Notificações, Planner 2027).</p></div>';
+ }
+ h+='<div class="chips" style="margin-top:14px">';
+ if(env.ok&&perm!=='denied'&&!subbed)h+='<button type="button" class="btn primary" data-act="pushon"'+(N.busy||!AUTH?' disabled':'')+'>'+ic('bell',18)+' Ativar notificações neste aparelho</button>';
+ if(subbed)h+='<button type="button" class="btn" data-act="pushtest"'+(N.busy?' disabled':'')+'>Enviar notificação de teste</button><button type="button" class="btn danger" data-act="pushoff"'+(N.busy?' disabled':'')+'>Desativar neste aparelho</button>';
+ h+='</div>';
+ if(!AUTH&&env.ok)h+='<p class="hint" style="margin-top:10px">Entre na conta para ativar.</p>';
+ if(N.testResult){
+  var t=N.testResult;
+  h+='<div class="notice" style="margin-top:14px" role="status">';
+  if(!t.ok)h+='<p><b>O teste não foi enviado.</b> '+esc(t.msg)+'</p>';
+  else if(!t.r.devices.length)h+='<p><b>Nenhum aparelho inscrito.</b> Ative as notificações em pelo menos um aparelho.</p>';
+  else h+='<p><b>Resultado do teste</b></p>'+t.r.devices.map(function(d){return '<p>'+esc(d.label||'Aparelho')+': '+(d.accepted?'aceito pelo serviço push (HTTP '+d.http+'). Se a notificação não aparecer, verifique o modo Foco/Não perturbe e as permissões do sistema.':'falhou'+(d.expired?' (inscrição expirada, removida)':'')+(d.http?' (HTTP '+d.http+')':'')+'.')+'</p>'}).join('')+'<p class="hint" style="margin-top:6px">“Aceito” significa que o serviço de push recebeu a mensagem. O servidor não consegue confirmar que o aparelho a exibiu.</p>';
+  h+='</div>';
+ }
+ h+='</section>';
+
+ /* preferências */
+ h+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Preferências</h2></div>';
+ if(!AUTH||!p)h+='<div class="empty">Entre na conta para ajustar as preferências. Elas ficam salvas na nuvem e valem para todos os seus aparelhos.</div>';
+ else{
+  h+='<div class="togg" style="margin-bottom:14px"><span class="n"><b>Receber notificações</b></span><label class="sw"><input type="checkbox" data-chg="nmaster"'+(p.enabled?' checked':'')+' aria-label="Receber notificações"><span></span></label></div>';
+  var groups=[];CATS.forEach(function(c){if(groups.indexOf(c.group)<0)groups.push(c.group)});
+  groups.forEach(function(g){
+   h+='<p class="eyebrow" style="margin:16px 0 8px">'+esc(g)+'</p><div class="set">'+CATS.filter(function(c){return c.group===g}).map(function(c){
+    return '<div class="togg"><span class="n">'+esc(c.label)+'</span><label class="sw"><input type="checkbox" data-chg="ncat" data-id="'+c.id+'"'+(p.categories[c.id]!==false?' checked':'')+(p.enabled?'':' disabled')+' aria-label="'+esc(c.label)+'"><span></span></label></div>';
+   }).join('')+'</div>';
+  });
+  h+='<p class="hint" style="margin-top:10px">Categorias desligadas deixam de gerar avisos no celular e na central. O histórico já existente é mantido.</p>';
+  var tzs=['America/Sao_Paulo','America/Manaus','America/Belem','America/Fortaleza','America/Recife','America/Bahia','America/Cuiaba','America/Campo_Grande','America/Rio_Branco','America/Noronha','Europe/Lisbon','UTC'];
+  var all=tzs;try{if(Intl.supportedValuesOf)all=Intl.supportedValuesOf('timeZone')}catch(e){}
+  h+='<div class="set" style="margin-top:18px"><label class="fld">Limite diário de avisos automáticos<input type="number" min="1" max="12" step="1" data-chg="nlimit" value="'+p.daily_limit+'"></label>'+
+   '<label class="fld">Silêncio a partir de<input type="time" data-chg="nquiet" data-id="quiet_start" value="'+esc(String(p.quiet_start).slice(0,5))+'"></label>'+
+   '<label class="fld">Silêncio até<input type="time" data-chg="nquiet" data-id="quiet_end" value="'+esc(String(p.quiet_end).slice(0,5))+'"></label>'+
+   '<label class="fld">Fuso horário<input type="text" list="tzlist" data-chg="ntz" value="'+esc(p.timezone)+'" autocomplete="off"></label></div><datalist id="tzlist">'+all.map(function(z){return '<option value="'+esc(z)+'">'}).join('')+'</datalist>'+
+   '<p class="hint" style="margin-top:10px">O limite não conta conquistas e eventos imediatos. No horário de silêncio nada é enviado ao aparelho; eventos importantes aparecem só na central.</p>';
+ }
+ h+='</section>';
+
+ /* aparelhos */
+ if(AUTH){
+  h+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Aparelhos conectados</h2></div>';
+  h+=N.subs.length?N.subs.map(function(d){
+   var stx=d.status==='active'?'Ativo':d.status==='expired'?'Expirado':'Removido';
+   return '<div class="dep"><div class="dd"><b>'+esc(d.device_label||'Aparelho')+(d.endpoint===N.localSub?' (este)':'')+'</b><span>'+stx+' · '+(d.last_success_at?'último envio aceito em '+dtOf(d.last_success_at):'sem envio aceito ainda')+(d.status!=='active'&&d.last_error?' · '+esc(d.last_error):'')+'</span></div>'+iconBtn('devdel','trash','Remover aparelho','data-id="'+d.id+'"','del')+'</div>';
+  }).join(''):'<div class="empty">Nenhum aparelho inscrito.</div>';
+  h+='</section>';
+
+  h+='<section class="card" style="margin-top:16px"><div class="cardhead"><h2 class="h2">Histórico de envio</h2></div>';
+  h+=N.log.length?N.log.map(function(n){
+   var st=STATUS_TXT[n.status]||['',n.status];
+   return '<div class="dep"><div class="dd"><b>'+esc(n.body)+'</b><span>'+esc(n.type==='test'?'Teste':catLabel(n.category))+' · '+dtOf(n.created_at)+(n.read_at?' · lida':'')+'</span></div><span class="badge '+st[0]+'">'+esc(st[1])+'</span></div>';
+  }).join(''):'<div class="empty">Nada por aqui ainda.</div>';
+  h+='<p class="hint" style="margin-top:12px">Criada, tentativa de envio, aceita pelo serviço push e lida são etapas diferentes. “Aceita” não garante a exibição no aparelho.</p></section>';
+ }
+ return h;
+};
+
+/* ---------- ids para rolagem até o item e abertura por link ---------- */
+function handleDeepLink(u){
+ var p=u.searchParams,t=p.get('t');
+ if(!t||!TABS.some(function(x){return x.id===t}))return null;
+ if(p.get('g')){ui.gfilter='Todas';ui.pendingScroll='g-'+p.get('g')}
+ else if(p.get('h'))ui.pendingScroll='h-'+p.get('h');
+ var n=p.get('n');
+ if(n){if(AUTH&&N.loaded)markRead(n);else ui.pendingRead=n}
+ return t;
+}
+function registerSW(){
+ if(!('serviceWorker' in navigator)||!(location.protocol==='https:'||location.hostname==='localhost'))return;
+ navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(function(){return refreshLocalSub()}).then(function(){if(ui.tab==='notif')render()}).catch(function(){});
+ navigator.serviceWorker.addEventListener('message',function(e){
+  if(!e.data||e.data.type!=='navigate')return;
+  var t;try{t=handleDeepLink(new URL(e.data.url,location.href))}catch(x){t=null}
+  if(t){if(location.hash==='#'+t)render();else location.hash='#'+t}
+ });
+}
+
 /* ============ início ============ */
 applyAccent(S.settings.accent);
 buildNav();
+var dl=handleDeepLink(new URL(location.href));
+var authCb=parseAuthHash();
+if(dl)history.replaceState(null,'',location.pathname+'#'+dl);
 route();
+renderBell();renderCenter();registerSW();
+if(authCb)finishAuthFromHash(authCb);else if(AUTH)afterSignIn();
 })();
 </script>
 </body>
