@@ -3,7 +3,7 @@
    - abre a área certa ao tocar na notificação;
    - cache mínimo só para abrir o app sem rede (rede primeiro, para nunca servir versão velha com internet). */
 const CACHE = 'planner2027-shell-v1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}).then(() => self.skipWaiting()));
@@ -36,8 +36,8 @@ self.addEventListener('push', (e) => {
   const title = d.title || 'Planner 2027';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || 'Você tem uma nova notificação.',
-    icon: './icons/icon-192.png',
-    badge: './icons/badge-96.png',
+    icon: './icon-192.png',
+    badge: './badge-96.png',
     tag: d.tag || d.id || undefined,
     lang: 'pt-BR',
     data: { url: d.url || './', id: d.id || null },
